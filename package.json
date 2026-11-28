@@ -1,10 +1,13 @@
 {
   "name": "modern-web-tech",
+  "private": true,
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Playground for testing and studying modern web technologies",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "vite build && tsc -b",
+    "preview": "vite preview",
+    "typecheck": "tsc -b"
   },
   "keywords": [],
   "author": "",
@@ -12,7 +15,19 @@
   "packageManager": "pnpm@12.23.0",
   "type": "module",
   "devDependencies": {
+    "@tanstack/react-router-devtools": "^1.167.4",
+    "@tanstack/router-plugin": "^1.169.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^5.9.3",
     "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@oddbird/popover-polyfill": "^0.7.3",
+    "@tanstack/react-router": "^1.170.46",
+    "invokers-polyfill": "^1.0.5",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   }
 }
