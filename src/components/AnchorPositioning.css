@@ -1,0 +1,558 @@
+/*
+ * Modern CSS Anchor Positioning styles (unscoped top-level rules).
+ *
+ * Key web platform rules applied:
+ * 1. Use logical keywords in `position-area` without mixing physical and logical terms.
+ * 2. Gate `inset: auto` and `margin: 0` inside `@supports` so browsers without
+ *    anchor positioning do not strand `[popover]` overlays at (0, 0).
+ * 3. Combine `:popover-open` and `.\:popover-open` with `:is()` / `:where()`.
+ * 4. Style directional tooltip arrows via `container-type: anchored` and
+ *    `@container anchored(fallback: ...)` gated by `@supports (container-type: anchored)`.
+ * 5. Build the sliding tab underline with `::before`, `anchor(self-start)`/`anchor(self-end)`,
+ *    `border-block-end` (Forced Colors safe), `prefers-reduced-motion: no-preference`,
+ *    and `@supports not (position-anchor: --active)` fallback.
+ */
+
+@layer components {
+  /* ==========================================================================
+     1. Viewport-Aware Anchored Action Panel (Popover API + position-area)
+     ========================================================================== */
+  .anchored-panel {
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-lg);
+    padding: 0.5rem;
+    min-inline-size: 13.5rem;
+    max-inline-size: min(20rem, calc(100vw - 1.5rem));
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.2s;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .anchored-panel {
+      transform: scale(0.96);
+    }
+  }
+
+  @supports not selector(:popover-open) {
+    .anchored-panel:not(.\:popover-open) {
+      display: none;
+    }
+  }
+
+  .anchored-panel:where(:popover-open, .\:popover-open) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1);
+
+      @starting-style {
+        transform: scale(0.96);
+      }
+    }
+  }
+
+  /* Gate inset: auto & margin: 0 inside @supports so unsupported browsers keep safe placement */
+  @supports (position-area: block-end) {
+    .anchored-panel {
+      inset: auto;
+      margin: 0.375rem 0;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    }
+
+    .anchored-panel[data-placement='block-end-start'] {
+      position-area: block-end span-inline-start;
+    }
+
+    .anchored-panel[data-placement='block-start-end'] {
+      position-area: block-start span-inline-end;
+    }
+
+    .anchored-panel[data-placement='block-start-start'] {
+      position-area: block-start span-inline-start;
+    }
+  }
+
+  @supports not (position-area: block-end) {
+    .anchored-panel {
+      position: fixed;
+      inset: auto 0 0 0;
+      inline-size: auto;
+      max-inline-size: none;
+      margin: 0;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      padding: 1rem;
+    }
+  }
+
+  .anchored-panel-header {
+    padding: 0.375rem 0.625rem 0.5rem;
+    border-block-end: 1px solid var(--border-subtle);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .anchored-panel-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    min-block-size: 2.25rem;
+    padding: 0.45rem 0.625rem;
+    border: 0;
+    border-radius: calc(var(--radius-sm) - 0.125rem);
+    background-color: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.9rem;
+    text-align: start;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+
+    &:hover:not(:disabled) {
+      background-color: var(--bg-surface-muted);
+    }
+
+    &[data-tone='danger'] {
+      color: var(--danger);
+    }
+
+    &[data-tone='danger']:hover:not(:disabled) {
+      background-color: var(--danger-soft);
+      color: var(--danger-text);
+    }
+  }
+
+  .anchored-panel-shortcut {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  /* ==========================================================================
+     2. Position-Aware Tooltip (container-type: anchored + @container anchored)
+     ========================================================================== */
+  .anchored-tooltip {
+    border: 0;
+    padding: 0;
+    background: transparent;
+    overflow: visible;
+    max-inline-size: min(20rem, calc(100vw - 1.5rem));
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: 0.2s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .anchored-tooltip {
+      transform: translateY(4px);
+    }
+  }
+
+  @supports not selector(:popover-open) {
+    .anchored-tooltip:not(.\:popover-open) {
+      display: none;
+    }
+  }
+
+  .anchored-tooltip:where(:popover-open, .\:popover-open) {
+    display: block;
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0);
+
+      @starting-style {
+        transform: translateY(4px);
+      }
+    }
+  }
+
+  @supports (position-area: block-start) {
+    .anchored-tooltip {
+      position: fixed;
+      inset: auto;
+      margin: unset;
+      position-area: block-start;
+      position-try-fallbacks: flip-block;
+      container-type: anchored;
+    }
+  }
+
+  .anchored-tooltip-card {
+    --bg-code: color-mix(in srgb, currentColor 14%, transparent);
+    position: relative;
+    padding: 0.75rem 1rem;
+    margin-block-end: 0.625rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background-color: var(--text-primary);
+    color: var(--bg-page);
+    box-shadow: var(--shadow-md);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  .anchored-tooltip-inner {
+    max-block-size: calc(50dvb - 3.5rem);
+    overflow-block: auto;
+  }
+
+  .anchored-tooltip-state {
+    display: inline-block;
+    margin-block-start: 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+
+  /* Only render directional arrows when anchored container queries are supported */
+  @supports (container-type: anchored) {
+    .anchored-tooltip-card::before {
+      content: '▼' / '';
+      position: absolute;
+      inset-block-end: -0.78em;
+      inset-inline-start: 50%;
+      translate: -50% 0;
+      color: var(--text-primary);
+      font-size: 0.85rem;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .anchored-tooltip-state::after {
+      content: 'position: block-start (위쪽 기본)';
+    }
+
+    @container anchored(fallback: flip-block) {
+      .anchored-tooltip-card {
+        margin-block-start: 0.625rem;
+        margin-block-end: 0;
+        border-color: var(--accent);
+      }
+
+      .anchored-tooltip-card::before {
+        content: '▲' / '';
+        inset-block-start: -0.78em;
+        inset-block-end: auto;
+      }
+
+      .anchored-tooltip-state::after {
+        content: 'fallback: flip-block (아래로 자동 반전됨!)';
+      }
+    }
+  }
+
+  @supports not (container-type: anchored) {
+    .anchored-tooltip-state::after {
+      content: 'anchored container query 미지원 (화살표 숨김)';
+    }
+  }
+
+  /* ==========================================================================
+     3. Anchored Sliding Tab Underline (anchor(self-start) / anchor(self-end))
+     ========================================================================== */
+  .anchored-tabs-nav {
+    position: relative;
+    border-block-end: 1px solid var(--border-subtle);
+    margin-block-end: 1.25rem;
+    overflow-x: auto;
+  }
+
+  .anchored-tablist {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.35rem;
+  }
+
+  /* Decorative sliding underline built via ::before (no extra DOM element) */
+  .anchored-tablist::before {
+    content: '';
+    position: absolute;
+    position-anchor: var(--active-tab-anchor);
+    /* DO NOT use position-area here; logical insets with anchor() can transition */
+    inset-block-start: calc(anchor(self-end) + 0.1lh);
+    inset-inline-start: anchor(self-start);
+    inset-inline-end: anchor(self-end);
+    /* Use border rather than background/box-shadow so Forced Colors Mode preserves it */
+    border-block-end: 0.2rem solid var(--accent);
+    pointer-events: none;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: inset 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  .anchored-tab-item {
+    flex-shrink: 0;
+
+    &[data-active='true'] {
+      anchor-name: var(--active-tab-anchor);
+    }
+  }
+
+  .anchored-tab-button {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 2.5rem;
+    padding: 0.5rem 0.9rem;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    &:hover:not([aria-selected='true']) {
+      background-color: var(--bg-surface-muted);
+      color: var(--text-primary);
+    }
+
+    &[aria-selected='true'] {
+      color: var(--accent);
+      font-weight: 700;
+    }
+  }
+
+  @supports not (position-anchor: --active) {
+    .anchored-tablist::before {
+      content: none;
+    }
+
+    .anchored-tab-item[data-active='true'] {
+      border-block-end: 0.2rem solid var(--accent);
+    }
+  }
+
+  .anchored-tabpanel {
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    background-color: var(--bg-surface-muted);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .anchored-tabpanel-title {
+    margin: 0 0 0.5rem;
+    font-size: 1.025rem;
+  }
+
+  .anchored-tabpanel-body {
+    margin: 0 0 0.75rem;
+    color: var(--text-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .anchored-code-sample {
+    margin: 0;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-sm);
+    background-color: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 0.825rem;
+    line-height: 1.55;
+  }
+
+  .anchored-code-sample > code {
+    background: transparent;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  /* ==========================================================================
+     4. Interactive 3x3 position-area Explorer Stage
+     ========================================================================== */
+  .anchor-stage-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+
+  @media (max-width: 52rem) {
+    .anchor-stage-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .anchor-stage {
+    position: relative;
+    min-block-size: 19rem;
+    border-radius: var(--radius-lg);
+    border: 1px dashed var(--border-strong);
+    background-color: var(--bg-surface-muted);
+    display: grid;
+    place-items: center;
+    padding: 2rem;
+    overflow: hidden;
+  }
+
+  .anchor-stage-target {
+    anchor-name: var(--stage-anchor);
+    display: grid;
+    place-items: center;
+    padding: 1rem 1.5rem;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-align: center;
+    min-inline-size: 8.5rem;
+    min-block-size: 4.25rem;
+  }
+
+  .anchor-stage-floating {
+    position: absolute;
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-md);
+    font-size: 0.825rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  @supports (position-area: block-end) {
+    .anchor-stage-floating {
+      position-anchor: var(--stage-anchor);
+      inset: auto;
+      margin: 0.5rem;
+      position-area: var(--stage-area, block-end);
+    }
+  }
+
+  @supports not (position-area: block-end) {
+    .anchor-stage-floating {
+      inset-block-end: 0.75rem;
+      inset-inline-start: 50%;
+      translate: -50% 0;
+    }
+  }
+
+  .position-area-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-block-end: 0.875rem;
+  }
+
+  .position-area-chip {
+    min-block-size: 2.5rem;
+    padding: 0.45rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg-surface);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color 0.14s ease,
+      border-color 0.14s ease,
+      color 0.14s ease;
+
+    &:hover:not([aria-pressed='true']) {
+      background-color: var(--bg-surface-muted);
+      color: var(--text-primary);
+    }
+
+    &[aria-pressed='true'] {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+  }
+
+  .position-area-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-block-end: 0.875rem;
+  }
+
+  /* Edge-flip playground corners */
+  .edge-flip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px dashed var(--border-strong);
+    background-color: var(--bg-surface-muted);
+  }
+
+  .edge-flip-cell {
+    display: flex;
+    align-items: center;
+
+    &[data-align='end'] {
+      justify-content: flex-end;
+    }
+  }
+
+  .tooltip-scroll-playground {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .tooltip-trigger-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background-color: var(--bg-surface-muted);
+  }
+
+  .anchor-section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Reduced motion override */
+  @media (prefers-reduced-motion: reduce) {
+    .anchored-panel,
+    .anchored-tooltip {
+      transition-duration: 0.1s;
+    }
+  }
+}

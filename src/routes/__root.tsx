@@ -65,6 +65,15 @@ function RootLayout() {
                   &lt;dialog&gt; 실험실
                 </Link>
               </li>
+              <li>
+                <Link
+                  to="/anchor-positioning"
+                  className="app-nav__link"
+                  activeProps={{ 'aria-current': 'page' }}
+                >
+                  Anchor Positioning
+                </Link>
+              </li>
             </ul>
           </nav>
         </div>

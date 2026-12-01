@@ -10,11 +10,17 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnchorPositioningRouteImport } from './routes/anchor-positioning'
 import { Route as DialogRouteImport } from './routes/dialog'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnchorPositioningRoute = AnchorPositioningRouteImport.update({
+  id: '/anchor-positioning',
+  path: '/anchor-positioning',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DialogRoute = DialogRouteImport.update({
@@ -25,27 +31,31 @@ const DialogRoute = DialogRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/anchor-positioning': typeof AnchorPositioningRoute
   '/dialog': typeof DialogRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/anchor-positioning': typeof AnchorPositioningRoute
   '/dialog': typeof DialogRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/anchor-positioning': typeof AnchorPositioningRoute
   '/dialog': typeof DialogRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/dialog'
+  fullPaths: '/' | '/anchor-positioning' | '/dialog'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/dialog'
-  id: '__root__' | '/' | '/dialog'
+  to: '/' | '/anchor-positioning' | '/dialog'
+  id: '__root__' | '/' | '/anchor-positioning' | '/dialog'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnchorPositioningRoute: typeof AnchorPositioningRoute
   DialogRoute: typeof DialogRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/anchor-positioning': {
+      id: '/anchor-positioning'
+      path: '/anchor-positioning'
+      fullPath: '/anchor-positioning'
+      preLoaderRoute: typeof AnchorPositioningRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dialog': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnchorPositioningRoute: AnchorPositioningRoute,
   DialogRoute: DialogRoute,
 }
 export const routeTree = rootRouteImport

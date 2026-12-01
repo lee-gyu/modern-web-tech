@@ -11,4 +11,9 @@ export default defineConfig({
     }),
     react(),
   ],
+  build: {
+    // Keep cutting-edge CSS syntax (e.g. `@container anchored(...)`) intact without
+    // lightningcss rejecting or stripping newly shipped CSS features during minification.
+    cssMinify: false,
+  },
 });

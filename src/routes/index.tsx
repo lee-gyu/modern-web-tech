@@ -15,16 +15,16 @@ const UPCOMING_EXPERIMENTS = [
     tags: ['popover="auto"', 'popover="hint"', ':popover-open'],
   },
   {
-    name: 'CSS Anchor Positioning',
-    summary:
-      'JS 위치 계산 없이 anchor-name과 position-area로 요소를 정밀하게 배치합니다.',
-    tags: ['anchor-name', 'position-anchor', 'position-try'],
-  },
-  {
     name: 'View Transitions API',
     summary:
       '라우트 전환 및 DOM 상태 변화를 부드러운 네이티브 전환 효과로 연결합니다.',
     tags: ['startViewTransition', 'view-transition-name'],
+  },
+  {
+    name: 'Scroll-Driven Animations',
+    summary:
+      'scroll() / view() 타임라인으로 스크롤 진행률과 등장 효과를 순수 CSS로 구현합니다.',
+    tags: ['animation-timeline', 'scroll()', 'view()'],
   },
 ];
 
@@ -74,6 +74,34 @@ function HomePage() {
             <div className="card__actions">
               <Link to="/dialog" className="btn btn--primary">
                 &lt;dialog&gt; 실험실 열기
+              </Link>
+            </div>
+          </article>
+
+          <article className="card">
+            <div className="card__header">
+              <h3 className="card__title">CSS Anchor Positioning</h3>
+              <span className="badge badge--supported">준비됨</span>
+            </div>
+
+            <p className="card__description">
+              JS 좌표 계산 없이 <code>anchor-name</code>,{' '}
+              <code>position-area</code>, <code>position-try-fallbacks</code>,{' '}
+              <code>@container anchored()</code>로 뷰포트 자동 반전 패널·방향
+              인식 툴팁·슬라이딩 탭 밑줄을 테스트합니다.
+            </p>
+
+            <ul className="badge-list" aria-label="포함된 웹 표준 기능">
+              <li className="badge">anchor-name</li>
+              <li className="badge">position-area</li>
+              <li className="badge">position-try-fallbacks</li>
+              <li className="badge">@container anchored()</li>
+              <li className="badge">anchor()</li>
+            </ul>
+
+            <div className="card__actions">
+              <Link to="/anchor-positioning" className="btn btn--primary">
+                Anchor Positioning 실험실 열기
               </Link>
             </div>
           </article>

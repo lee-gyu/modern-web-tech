@@ -114,7 +114,7 @@ a {
   color: var(--accent);
 }
 
-code {
+:not(pre) > code {
   font-family: var(--font-mono);
   font-size: 0.875em;
   background-color: var(--bg-code);
